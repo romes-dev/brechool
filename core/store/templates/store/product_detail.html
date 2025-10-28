@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ product.name }}</h1>
+<p>{{ product.description }}</p>
+<p><strong>Preço:</strong> R$ {{ product.price }}</p>
+<img src="{{ product.image.url }}" class="img-fluid" alt="{{ product.name }}">
+{% endblock %}
