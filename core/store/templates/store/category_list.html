@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Categorias</h1>
+        <p class="text-muted mb-0">Selecione uma categoria para visualizar os produtos relacionados.</p>
+    </div>
+    <a href="{% url 'store:product_list' %}" class="btn btn-outline-secondary">Ver produtos</a>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for category in categories %}
+    <div class="col">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">{{ category.name }}</h2>
+                <p class="card-text text-muted">{{ category.description|default:"Produtos selecionados com carinho."|truncatewords:20 }}</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center">
+                <small class="text-secondary">{{ category.product_count }} produtos</small>
+                <a href="{{ category.get_absolute_url }}" class="btn btn-link btn-sm">Ver categoria</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col">
+        <div class="alert alert-info mb-0">Nenhuma categoria cadastrada por enquanto.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

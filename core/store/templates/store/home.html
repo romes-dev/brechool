@@ -2,27 +2,132 @@
 {% load static %}
 
 {% block content %}
-<h1 class="mb-4">Bem-vindo à Brechool!</h1>
-<p class="lead">Sua loja online de produtos de primeira qualidade.</p>
-<div class="row g-4">
-    {% for product in products %}
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <div class="card h-100">
-            {% if product.image %}
-            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
-            {% else %}
-            <img src="{% static 'images/default_product.jpg' %}" class="card-img-top" alt="Produto Padrão">
-            {% endif %}
-            <div class="card-body">
-                <h5 class="card-title">{{ product.name }}</h5>
-                <p class="card-text">{{ product.description }}</p>
-                <p class="card-text"><strong>Preço:</strong> R$ {{ product.price }}</p>
-                <a href="#" class="btn btn-primary">Ver Detalhes</a>
-            </div>
+<section class="row align-items-center mb-5">
+    <div class="col-lg-6">
+        <h1 class="display-5 fw-semibold mb-3">Bem-vindo à Brechool</h1>
+        <p class="lead text-secondary">Descubra produtos selecionados com carinho, organizados em categorias para você encontrar tudo o que precisa.</p>
+        <div class="d-flex gap-2">
+            <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg">Ver todos os produtos</a>
+            <a href="{% url 'store:category_list' %}" class="btn btn-outline-secondary btn-lg">Explorar categorias</a>
         </div>
     </div>
-    {% empty %}
-    <p>Nenhum produto encontrado.</p>
-    {% endfor %}
-</div>
+    <div class="col-lg-6 d-none d-lg-block text-center">
+        <img src="{% static 'images/default_product.jpg' %}" class="img-fluid rounded-4 shadow-sm" alt="Produtos Brechool">
+    </div>
+</section>
+
+{% if featured_products %}
+<section id="destaques" class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Produtos em destaque</h2>
+        <a href="{% url 'store:product_list' %}" class="btn btn-sm btn-outline-primary">Ver mais produtos</a>
+    </div>
+    <div id="featuredCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            {% for product in featured_products %}
+            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <div class="row justify-content-center">
+                    <div class="col-md-8 col-lg-6">
+                        <div class="card border-0 shadow-sm">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" class="card-img-top object-fit-cover" alt="{{ product.name }}">
+                            {% else %}
+                                <img src="{% static 'images/default_product.jpg' %}" class="card-img-top object-fit-cover" alt="Produto destaque">
+                            {% endif %}
+                            <div class="card-body text-center">
+                                <span class="badge text-bg-warning mb-2">{{ product.category.name }}</span>
+                                <h3 class="h5">{{ product.name }}</h3>
+                                <p class="text-muted mb-2">{{ product.description|default:"Produto em destaque selecionado para você."|truncatewords:20 }}</p>
+                                <p class="h5 text-primary mb-3">R$ {{ product.price }}</p>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a href="{{ product.get_absolute_url }}" class="btn btn-outline-primary">Detalhes</a>
+                                    <form action="{% url 'store:add_to_cart' product.pk %}" method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="btn btn-primary">Adicionar ao carrinho</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#featuredCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Anterior</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#featuredCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Próximo</span>
+        </button>
+    </div>
+</section>
+{% endif %}
+
+{% if highlight_categories %}
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Categorias em destaque</h2>
+        <a href="{% url 'store:category_list' %}" class="btn btn-sm btn-outline-secondary">Ver todas</a>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+        {% for category in highlight_categories %}
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h3 class="h5 card-title">{{ category.name }}</h3>
+                    <p class="card-text text-muted">{{ category.description|default:"Conheça os produtos disponíveis nesta categoria."|truncatewords:18 }}</p>
+                </div>
+                <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center">
+                    <small class="text-secondary">{{ category.product_count }} produtos</small>
+                    <a href="{{ category.get_absolute_url }}" class="btn btn-link btn-sm">Ver produtos</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Novidades</h2>
+        <a href="{% url 'store:product_list' %}" class="btn btn-sm btn-outline-secondary">Catálogo completo</a>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+        {% for product in latest_products %}
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" class="card-img-top object-fit-cover" alt="{{ product.name }}">
+                {% else %}
+                    <img src="{% static 'images/default_product.jpg' %}" class="card-img-top object-fit-cover" alt="Produto padrão">
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <span class="badge text-bg-secondary align-self-start mb-2">{{ product.category.name }}</span>
+                    <h3 class="h6">{{ product.name }}</h3>
+                    <p class="small text-muted flex-grow-1">{{ product.description|default:"Sem descrição detalhada."|truncatewords:18 }}</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="fw-semibold text-primary">R$ {{ product.price }}</span>
+                        <a href="{{ product.get_absolute_url }}" class="btn btn-sm btn-outline-primary">Ver mais</a>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <form action="{% url 'store:add_to_cart' product.pk %}" method="post" class="d-grid">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="btn btn-primary">Adicionar ao carrinho</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col">
+            <div class="alert alert-info mb-0">Nenhum produto cadastrado ainda. Em breve novidades!</div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

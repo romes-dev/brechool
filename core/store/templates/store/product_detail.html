@@ -1,7 +1,40 @@
 {% extends 'base.html' %}
+{% load static %}
+
 {% block content %}
-<h1>{{ product.name }}</h1>
-<p>{{ product.description }}</p>
-<p><strong>Preço:</strong> R$ {{ product.price }}</p>
-<img src="{{ product.image.url }}" class="img-fluid" alt="{{ product.name }}">
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="ratio ratio-4x3 bg-light rounded-3 overflow-hidden shadow-sm">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ product.name }}">
+            {% else %}
+                <img src="{% static 'images/default_product.jpg' %}" class="w-100 h-100 object-fit-cover" alt="Imagem do produto não disponível">
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <a href="{{ product.category.get_absolute_url }}" class="badge text-bg-secondary text-decoration-none mb-3">{{ product.category.name }}</a>
+        <h1 class="h3">{{ product.name }}</h1>
+        <p class="lead text-primary fw-semibold mb-4">R$ {{ product.price }}</p>
+        <div class="mb-4">
+            <h2 class="h6 text-uppercase text-muted">Descrição</h2>
+            <p class="mb-0">{{ product.description|default:"Este produto ainda não possui uma descrição detalhada." }}</p>
+        </div>
+        <form action="{% url 'store:add_to_cart' product.pk %}" method="post" class="card border-0 shadow-sm">
+            <div class="card-body">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <div class="row g-2 align-items-end">
+                    <div class="col-auto">
+                        <label for="quantity" class="form-label">Quantidade</label>
+                        <input type="number" name="quantity" id="quantity" min="1" value="1" class="form-control" required>
+                    </div>
+                    <div class="col">
+                        <button type="submit" class="btn btn-primary w-100">Adicionar ao carrinho</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}
